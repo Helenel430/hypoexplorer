@@ -712,10 +712,13 @@ Start here:
 - [src/hub/LandingHub.tsx](<../../../src/hub/LandingHub.tsx>)
 - [src/hub/HubSearch.tsx](<../../../src/hub/HubSearch.tsx>)
 
-Covered source files (3):
+Covered source files (6):
 - [src/hub/DataOriginStatus.tsx](<../../../src/hub/DataOriginStatus.tsx>)
+- [src/hub/HubGuideCard.tsx](<../../../src/hub/HubGuideCard.tsx>)
 - [src/hub/HubSearch.tsx](<../../../src/hub/HubSearch.tsx>)
 - [src/hub/LandingHub.tsx](<../../../src/hub/LandingHub.tsx>)
+- [src/hub/TutorialPreview.tsx](<../../../src/hub/TutorialPreview.tsx>)
+- [src/hub/hubGuideCard.css](<../../../src/hub/hubGuideCard.css>)
 
 ## library
 

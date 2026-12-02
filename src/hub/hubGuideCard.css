@@ -1,0 +1,85 @@
+[data-tutorial-highlight] { outline: 2px solid var(--color-selected); outline-offset: 3px; }
+.hub-search[data-tutorial-highlight] { border-radius: 26px; }
+
+.hub-guide-card {
+  position: fixed;
+  z-index: 25;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px 16px 12px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--r-lg);
+  background: var(--bg-panel);
+  box-shadow: 0 10px 30px rgb(39 37 30 / 16%), var(--shadow-sm);
+}
+
+.hub-guide-card:not([data-placement]) { visibility: hidden; }
+
+.hub-guide-card::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--guide-pointer, 50%) - 5px);
+  width: 11px;
+  height: 11px;
+  border-block-start: 1px solid var(--border-dark);
+  border-inline-start: 1px solid var(--border-dark);
+  background: var(--bg-panel);
+}
+
+.hub-guide-card[data-placement='below']::before { top: -6px; rotate: 45deg; }
+.hub-guide-card[data-placement='above']::before { bottom: -6px; rotate: 225deg; }
+.hub-guide-card[data-placement='docked']::before { display: none; }
+
+.hub-guide-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.hub-guide-progress { color: var(--text-muted); font: 500 11px/1.4 var(--font-mono); }
+.hub-guide-title { margin-top: 3px; font-size: 18px; }
+.hub-guide-title:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
+
+.hub-guide-close {
+  width: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.hub-guide-close:hover { background: var(--row-hover); }
+.hub-guide-body { margin-block: 10px 4px; color: var(--text-muted); font-size: 14px; line-height: 1.45; }
+
+.hub-guide-actions, .tutorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+
+.hub-guide-actions { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+.hub-guide-actions .btn, .tutorial-actions .btn { min-height: 36px; }
+.hub-guide-next.btn { background: var(--text-primary); color: var(--bg-app); }
+.hub-guide-next.btn:hover { background: #4a463d; }
+
+dialog.modal-panel.tutorial-welcome {
+  /* biome-ignore lint/complexity/noImportantStyles: The shared narrow-screen modal overrides max-width. */
+  max-width: min(420px, calc(100vw - 32px)) !important;
+  background: var(--bg-panel);
+}
+dialog.tutorial-welcome::backdrop { background: rgb(39 37 30 / 20%); }
+.tutorial-invitation { padding: 22px; }
+.tutorial-invitation h2 { font-size: 20px; }
+.tutorial-invitation p { margin-top: 5px; color: var(--text-muted); font-size: 14px; }
+.tutorial-invitation .tutorial-actions { margin-top: 16px; }
+.tutorial-menu { display: grid; gap: 16px; }
+.tutorial-theme { display: grid; gap: 8px; }
+.tutorial-theme + .tutorial-theme { padding-top: 12px; border-top: 1px solid var(--border); }
+.tutorial-theme h3 { font-size: 16px; }
+.tutorial-theme p, .tutorial-theme label { color: var(--text-muted); font-size: 14px; }
+.tutorial-theme select { display: block; width: 100%; margin-top: 4px; }
+.tutorial-theme > .btn { justify-self: start; }
+
+@media (max-width: 600px), (pointer: coarse) {
+  .hub-guide-close, .hub-guide-actions .btn, .tutorial-actions .btn { min-height: 44px; }
+}

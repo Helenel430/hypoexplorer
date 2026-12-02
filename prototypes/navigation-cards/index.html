@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guided tutorial · HypoExplorer</title>
+  <link rel="icon" href="/brand/v1/favicon-32.png" sizes="32x32" />
+  <link rel="stylesheet" href="/fonts/hanken/hanken.css" />
+  <link rel="stylesheet" href="/fonts/geist-mono/geist-mono.css" />
+  <link rel="stylesheet" href="/fonts/typography.css" />
+  <style>
+    :root {
+      --bg-app: #faf8f5;
+      --bg-panel: #fff;
+      --border: #e7e3de;
+      --border-dark: #d4cfc8;
+      --text-primary: #27251e;
+      --text-muted: #65625c;
+      --color-selected: #f28e2b;
+      --row-hover: #f4f1ed;
+      --row-selected: #ede8e2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+    }
+
+    .frame {
+      width: min(100% - 48px, 960px);
+      margin-inline: auto;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar::before {
+      content: '';
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, #4c78a8, #59a14f 25%, #e45756 50%, #b07aa1 75%, #9c755f);
+    }
+
+    [hidden] { display: none !important; }
+
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 24px;
+      padding-block: 10px;
+    }
+
+    .wordmark { display: block; width: 145px; height: auto; }
+    .page-nav, .guide-actions { display: flex; align-items: center; gap: 6px; }
+
+    button {
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: none;
+      color: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover, .page-nav [aria-current="page"] { background: var(--row-hover); }
+    button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+    .guide-toggle { border-color: var(--border-dark); white-space: nowrap; }
+
+    .page { padding-block: 48px 160px; }
+    .home-page { max-width: 600px; padding-top: clamp(64px, 13vh, 125px); }
+    .home-mark { margin: 0 0 28px; }
+    .home-mark img { display: block; width: min(280px, 80%); height: auto; margin-inline: auto; }
+    .library-title { margin: 0 0 20px; font-size: 32px; line-height: 1.15; }
+
+    .sample-search, .sample-filters, .sample-row {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .sample-search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-color: var(--border-dark);
+      border-radius: 24px;
+      color: var(--text-muted);
+    }
+
+    .sample-search::before {
+      content: '';
+      flex: 0 0 17px;
+      height: 17px;
+      background: radial-gradient(circle at 6px 6px, transparent 4px, currentColor 4.5px 5.5px, transparent 6px),
+        linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%) 10px 10px / 6px 6px no-repeat;
+    }
+
+    .sample-entries { margin-top: 20px; }
+    .sample-entries div { padding: 14px 2px; border-bottom: 1px solid var(--border); }
+
+    .sample-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+    .sample-filter {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg-app);
+      font-size: 13px;
+    }
+
+    .sample-studies { display: grid; gap: 8px; margin-top: 16px; }
+    .sample-row { display: grid; gap: 2px; padding: 14px 16px; }
+    .sample-row small { color: var(--text-muted); font: 12px/1.4 var(--font-mono); }
+
+    .guide-anchor { position: relative; }
+    .guide-anchor.is-highlighted { z-index: 1; }
+    .is-highlighted > .guide-target { outline: 2px solid var(--color-selected); outline-offset: 3px; }
+
+    .guide-card {
+      position: absolute;
+      inset-block-start: calc(100% + 15px);
+      inset-inline-end: 0;
+      width: min(320px, 100%);
+      padding: 14px 16px 12px;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      box-shadow: 0 10px 30px rgb(39 37 30 / 16%), 0 2px 5px rgb(39 37 30 / 8%);
+    }
+
+    .guide-card::before {
+      content: '';
+      position: absolute;
+      inset-block-start: -6px;
+      inset-inline-end: 28px;
+      width: 11px;
+      height: 11px;
+      border-block-start: 1px solid var(--border-dark);
+      border-inline-start: 1px solid var(--border-dark);
+      background: var(--bg-panel);
+      rotate: 45deg;
+    }
+
+    .guide-anchor[data-align="start"] .guide-card { inset-inline: 0 auto; }
+    .guide-anchor[data-align="start"] .guide-card::before { inset-inline: 28px auto; }
+    .guide-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .guide-progress { color: var(--text-muted); font: 500 11px/1.4 var(--font-mono); }
+    .guide-title { margin: 3px 0 0; font-size: 18px; }
+    .guide-close { width: 36px; padding: 0; color: var(--text-muted); font-size: 22px; line-height: 1; }
+
+    .card-skeleton { display: grid; gap: 7px; margin-block: 12px 14px; }
+    .card-skeleton span { height: 8px; border-radius: 4px; background: var(--row-hover); }
+    .card-skeleton span:last-child { width: 68%; }
+
+    .guide-actions { justify-content: end; border-top: 1px solid var(--border); padding-top: 8px; }
+    .guide-next { background: var(--text-primary); color: var(--bg-app); }
+    .guide-next:hover { background: #4a463d; }
+
+    @media (max-width: 640px) {
+      .frame { width: calc(100% - 32px); }
+      .topbar-inner { grid-template-columns: 1fr auto; gap: 4px 8px; }
+      .page-nav { grid-column: 1 / -1; grid-row: 2; }
+      .page { padding-top: 32px; }
+      .home-page { padding-top: 52px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <img class="wordmark" src="/brand/v1/hypoexplorer-logo.png" alt="HypoExplorer" width="200" height="45" />
+      <nav class="page-nav" aria-label="Preview pages">
+        <button type="button" data-page="home" aria-current="page">Home</button>
+        <button type="button" data-page="library">Dataset library</button>
+      </nav>
+      <button type="button" class="guide-toggle" aria-controls="guide-card" aria-expanded="false">Start guide</button>
+    </div>
+  </header>
+  <main>
+    <section class="frame page home-page" id="home" aria-labelledby="home-heading">
+      <h1 class="home-mark" id="home-heading">
+        <img src="/brand/v1/hypoexplorer-logo.png" alt="HypoExplorer" width="200" height="45" />
+      </h1>
+      <div class="guide-anchor" id="search-anchor">
+        <div class="sample-search guide-target">Search genes or pathways</div>
+      </div>
+      <div class="sample-entries">
+        <div>Browse the dataset library</div>
+        <div>Survey baseline expression</div>
+        <div>Explore the macaque atlas</div>
+      </div>
+    </section>
+
+    <section class="frame page" id="library" aria-labelledby="library-heading" hidden>
+      <h1 class="library-title" id="library-heading">Dataset library</h1>
+      <div class="guide-anchor" id="filters-anchor" data-align="start">
+        <div class="sample-filters guide-target">
+          <span class="sample-filter">Condition</span>
+          <span class="sample-filter">Species</span>
+          <span class="sample-filter">Brain region</span>
+          <span class="sample-filter">Assay</span>
+        </div>
+      </div>
+      <div class="sample-studies">
+        <div class="guide-anchor" id="study-anchor">
+          <div class="sample-row guide-target">
+            <strong>Macaque hypothalamus (snRNA-seq)</strong>
+            <small>Lei et al. 2024</small>
+          </div>
+        </div>
+        <div class="sample-row">
+          <strong>Mouse hypothalamus fasting study</strong>
+          <small>GSE294478</small>
+        </div>
+        <div class="sample-row">
+          <strong>Mouse hypothalamus aging study</strong>
+          <small>GSE314817</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="guide-card" id="guide-card" aria-labelledby="guide-title" hidden>
+    <div class="guide-heading">
+      <div>
+        <div class="guide-progress" id="guide-progress"></div>
+        <h2 class="guide-title" id="guide-title" tabindex="-1" aria-describedby="guide-progress"></h2>
+      </div>
+      <button type="button" class="guide-close" aria-label="Close guide">×</button>
+    </div>
+    <div class="card-skeleton" aria-hidden="true"><span></span><span></span></div>
+    <div class="guide-actions">
+      <button type="button" class="guide-back">Back</button>
+      <button type="button" class="guide-next">Next</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    const steps = [
+      { page: 'home', anchor: 'search-anchor', title: 'Gene and pathway search' },
+      { page: 'library', anchor: 'filters-anchor', title: 'Study filters' },
+      { page: 'library', anchor: 'study-anchor', title: 'Study record' },
+    ];
+
+    const pageButtons = document.querySelectorAll('[data-page]');
+    const guideToggle = document.querySelector('.guide-toggle');
+    const card = document.querySelector('#guide-card');
+    const title = document.querySelector('#guide-title');
+    const progress = document.querySelector('#guide-progress');
+    const back = card.querySelector('.guide-back');
+    const next = card.querySelector('.guide-next');
+    let stepIndex = 0;
+    let activeAnchor;
+
+    function showPage(page) {
+      for (const button of pageButtons) {
+        const selected = button.dataset.page === page;
+        document.getElementById(button.dataset.page).hidden = !selected;
+        if (selected) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function showStep(index, moveFocus = true) {
+      const step = steps[index];
+      showPage(step.page);
+      activeAnchor?.classList.remove('is-highlighted');
+      activeAnchor = document.getElementById(step.anchor);
+      activeAnchor.classList.add('is-highlighted');
+      activeAnchor.append(card);
+
+      stepIndex = index;
+      title.textContent = step.title;
+      progress.textContent = `Step ${index + 1} of ${steps.length}`;
+      back.hidden = index === 0;
+      next.textContent = index === steps.length - 1 ? 'Done' : 'Next';
+      card.hidden = false;
+      guideToggle.textContent = 'Restart guide';
+      guideToggle.setAttribute('aria-expanded', 'true');
+
+      if (moveFocus) {
+        title.focus({ preventScroll: true });
+        card.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function closeGuide() {
+      card.hidden = true;
+      activeAnchor.classList.remove('is-highlighted');
+      guideToggle.textContent = 'Start guide';
+      guideToggle.setAttribute('aria-expanded', 'false');
+      guideToggle.focus();
+    }
+
+    for (const button of pageButtons) {
+      button.addEventListener('click', () => {
+        const page = button.dataset.page;
+        if (button.hasAttribute('aria-current')) return;
+        if (card.hidden) showPage(page);
+        else showStep(steps.findIndex((step) => step.page === page));
+      });
+    }
+
+    guideToggle.addEventListener('click', () => showStep(0));
+    card.querySelector('.guide-close').addEventListener('click', closeGuide);
+    back.addEventListener('click', () => showStep(stepIndex - 1));
+    next.addEventListener('click', () => {
+      if (stepIndex === steps.length - 1) closeGuide();
+      else showStep(stepIndex + 1);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !card.hidden) closeGuide();
+    });
+
+    showStep(0, false);
+  </script>
+</body>
+</html>

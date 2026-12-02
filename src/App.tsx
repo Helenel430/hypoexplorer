@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, type ReactNode } from 'react';
 import { useSurveyHandoff } from './expression-survey/useSurveyHandoff';
 import { useAppRouter } from './appRouter';
 import { landHash } from './routeLanding';
@@ -25,6 +25,7 @@ import { preloadWhenIdle } from './common/lazyView';
 import { ExportFailureFallback } from './common/ExportFailure';
 
 const DEFAULT_DATASET = getDefaultDataset();
+const TutorialPreview = import.meta.env.DEV ? lazy(() => import('./hub/TutorialPreview')) : null;
 
 /**
  * The study the explorer starts on. A link that opens a study names it, and
@@ -110,6 +111,11 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     searchQuery, searchFilter, search, setSearchFilter, supersede, routePending,
   } = useAppRouter(initialView, explorer.nav, explorer.at);
+
+  const tutorialsEnabled = Boolean(TutorialPreview) && typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('guide') === 'preview';
+  const [tutorialMenuOpen, setTutorialMenuOpen] = useState(false);
+  const [tutorialWelcomeDismissed, setTutorialWelcomeDismissed] = useState(false);
 
   // A view the reader opens starts at its top; Back and Forward return to
   // where it was left. A tab or a filter inside a view keeps its scroll.
@@ -259,6 +265,17 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     </main>
   );
 
+  const tutorial = tutorialsEnabled && TutorialPreview && (
+    <Suspense fallback={null}>
+      <TutorialPreview view={view} reportGene={reportGene} libraryDatasetId={libraryDatasetId}
+        welcomeOpen={view === 'hub' && !routePending && !tutorialWelcomeDismissed}
+        onDismissWelcome={() => setTutorialWelcomeDismissed(true)}
+        menuOpen={tutorialMenuOpen} onMenuChange={setTutorialMenuOpen}
+        onHome={goHome} onGene={searchGeneFromHub} onLibrary={openLibrary} />
+    </Suspense>
+  );
+  const withTutorial = (page: ReactNode) => tutorial ? <>{page}{tutorial}</> : page;
+
   if (view === 'expression') {
     return <ErrorBoundary scope="page" onHome={goHome}><ExpressionSurveyView onHome={goHome} onOpenGene={openGeneSurvey} /></ErrorBoundary>;
   }
@@ -303,7 +320,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
 
   // A report always names its term. The router never opens one without it; a
   // term-less report state is shown as the hub rather than the explorer shell.
-  if (view === 'report' && reportGene) return geneReport(reportGene);
+  if (view === 'report' && reportGene) return withTutorial(geneReport(reportGene));
   if (view === 'pathway-report' && reportPathway) return pathwayReport(reportPathway);
   const termlessReport = view === 'report' || view === 'pathway-report';
 
@@ -312,7 +329,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // when the reader searches again. The page keys its own results by the
   // query, so a new search still starts them fresh.
   if (view === 'search') {
-    return (
+    return withTutorial(
       <ErrorBoundary scope="page" onHome={goHome} key="search">
         <SearchPage
           query={searchQuery}
@@ -389,7 +406,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // crosses the same explorer-session seam as the reports, the tracker and the
   // deep links — it does not reimplement any part of the explorer position.
   if (view === 'library') {
-    return (
+    return withTutorial(
       <ErrorBoundary scope="page" onHome={goHome} key="library">
         <DatasetLibrary
           onHome={goHome}
@@ -414,7 +431,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
 
   // ── Landing hub (default view) ──────────────────────────────────────
   if (view === 'hub' || termlessReport) {
-    return (
+    return withTutorial(
       <>
       <LandingHub
         onHome={goHome}
@@ -429,6 +446,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onOpenVerification={openVerification}
         onOpenNomenclature={openNomenclature}
         onOpenExpression={openExpression}
+        onOpenTutorials={tutorialsEnabled ? () => setTutorialMenuOpen(true) : undefined}
         // Release notes open over the hub, where the link was pressed: no
         // detour into the explorer (and its default study's download), and
         // closing them leaves the reader where they were.

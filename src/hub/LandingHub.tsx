@@ -100,6 +100,7 @@ interface LandingHubProps {
   onOpenVerification?: () => void;
   onOpenNomenclature: () => void;
   onChangelog: () => void;
+  onOpenTutorials?: () => void;
   /** Open the compare-set view on the set's columns (the header indicator). */
   onCompareSet: (items: readonly CompareSetItem[]) => void;
 }
@@ -117,6 +118,7 @@ export function LandingHub({
   onOpenNomenclature,
   onOpenExpression,
   onChangelog,
+  onOpenTutorials,
   onCompareSet,
 }: LandingHubProps) {
   const [primary, secondary] = useMemo(
@@ -243,6 +245,7 @@ export function LandingHub({
               <a className="site-reference-link" href="/methods/">Public methods guide</a>
               <a className="site-reference-link" href="/how-to-cite/">How to cite</a>
               <a className="site-reference-link" href="/about/">About</a>
+              {onOpenTutorials && <button type="button" onClick={onOpenTutorials}>Tutorials</button>}
               <a className="site-reference-link" href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
               <a className="site-reference-link" href={DATA_REPO_URL} target="_blank" rel="noopener noreferrer">Data repository on GitHub</a>
             </div>

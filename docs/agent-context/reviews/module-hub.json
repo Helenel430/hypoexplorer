@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "bba9de12e090cd597ebd8199135f479438a9f4056f4123b0cb1ba9e551d099a8",
+  "fingerprint": "cce07e89a9d5203fabc43e62a4c63ee822340c0420483f608bc315a5c281dab1",
   "outcome": "updated",
-  "explanation": "HubSearch passes pick handlers, so a picked gene or pathway opens its page while typed text opens the results page; the placeholder names examples. The hub still imports no view: App preloads a likely next chunk when the pointer or focus reaches a hub control (HUB_INTENT).",
+  "explanation": "The development tutorial opens a centered welcome dialog over the homepage. Basic separates comparison orientation, log₂ fold change and sample graph interpretation into cards that point to the actual report heading and change control.",
   "references": [
     "src/hub/LandingHub.tsx",
-    "src/App.tsx"
+    "src/hub/TutorialPreview.tsx",
+    "src/hub/HubGuideCard.tsx",
+    "src/hub/hubGuideCard.css"
   ]
 }

@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "f3ebd53c7f42d7199463aeadd429983a706f4f987a23445bb22288fc3f5532fa",
+  "fingerprint": "9753ea9354102ff7fcf512115a6a6238e6cb45cff34ecaae0d3b4cae1dbddbd1",
   "outcome": "updated",
-  "explanation": "App starts the explorer on the study a link names (bootDataset reads the landing once at boot, so the default atlas is never painted under another study's link), keys the results page without the query, mounts the export failure fallback, preloads the explorer's follow-up chunks on idle and a hub control's chunk on intent, and reports the tracker selection; appViews gives full-page views a PageShell fallback; appRouter gains setTrackerSelected; ErrorBoundary always offers a way home and a reload for a stale chunk. index.html drops the legacy motion aliases and unused keyframes and sizes the report search for touch. Build, routing contract for existing links and deployment configuration are unchanged.",
+  "explanation": "App lazy-loads the tutorial when ?guide=preview is present in development. It opens the welcome after the homepage route settles and stores dismissal in App state for the current page load.",
   "references": [
     "src/App.tsx",
-    "src/appViews.tsx",
     "src/appRouter.ts",
-    "src/ErrorBoundary.tsx",
-    "index.html"
+    "src/hub/TutorialPreview.tsx"
   ]
 }
